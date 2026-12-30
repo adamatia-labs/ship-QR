@@ -44,13 +44,16 @@ jobs:
 
       - name: Build signed Release AAB
         env:
-          VERSION_CODE: ${{ github.run_number + 10 }}
+          RUN_NUM: ${{ github.run_number }}
           VERSION_NAME: "1.0.${{ github.run_number }}"
           UPLOAD_KEYSTORE_PATH: ${{ runner.temp }}/upload-keystore.jks
           UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
           UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
-        run: ./gradlew bundleRelease --no-daemon
+        run: |
+          export VERSION_CODE=$(( RUN_NUM + 10 ))
+          echo "Building versionCode=$VERSION_CODE versionName=$VERSION_NAME"
+          ./gradlew bundleRelease --no-daemon
 
       - name: Upload AAB to Google Play Internal Testing (completed rollout)
         id: upload_completed
