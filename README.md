@@ -9,8 +9,10 @@ Fast, zero-clutter partial screen capture & automatic on-screen QR scanner for A
 - **Pin to Screen:** Pins partial snips as movable, resizable, opacity-adjustable floating sticky notes (`FLAG_NOT_FOCUSABLE` so background typing works seamlessly).
 - **100% Offline Privacy:** Bundled ML Kit QR model with `android.permission.INTERNET` stripped from the merged manifest.
 
-## CI/CD (`main` -> Google Play Internal Testing)
-Merging or pushing to `main` runs `.github/workflows/deploy-internal.yml`, which executes unit tests, increments `versionCode`, signs a release AAB, and publishes directly to the **Google Play Internal Testing** track.
+## Branch Strategy & CI/CD (`feature/*` -> `develop` -> `main`)
+- **`develop` (Default Branch):** Merging/pushing to `develop` automatically builds a signed Release AAB and deploys to the **Google Play Internal Testing (`internal`)** track.
+- **`main` (Production Branch):** Merging `develop` into `main` automatically builds a signed Release AAB and deploys to the **Google Play Production (`production`)** track.
+- **Pull Requests (`ci.yml`):** Every PR targeting `develop` or `main` runs unit tests and debug APK verification before merge.
 
 ### Required GitHub Repository Secrets
 - `UPLOAD_KEYSTORE_BASE64`: Base64-encoded `upload-keystore.jks`

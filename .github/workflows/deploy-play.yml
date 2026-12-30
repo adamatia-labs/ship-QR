@@ -1,18 +1,19 @@
-name: Deploy to Google Play Internal Testing
+name: Deploy to Google Play
 
 on:
   push:
     branches:
+      - develop
       - main
   workflow_dispatch:
 
 concurrency:
-  group: play-internal-deploy
+  group: google-play-deploy
   cancel-in-progress: false
 
 jobs:
-  deploy-internal:
-    name: Build Signed AAB & Upload to Internal Track
+  deploy:
+    name: ${{ github.ref_name == 'main' && 'Deploy to Production' || 'Deploy to Internal Testing' }}
     runs-on: ubuntu-latest
 
     steps:
@@ -20,7 +21,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -33,6 +34,15 @@ jobs:
 
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --no-daemon
+
+      - name: Resolve target Google Play track
+        id: target
+        run: |
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            echo "track=production" >> "$GITHUB_OUTPUT"
+          else
+            echo "track=internal" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Decode upload keystore & Play service account
         env:
@@ -51,11 +61,11 @@ jobs:
           UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
         run: |
-          export VERSION_CODE=$(( RUN_NUM + 10 ))
-          echo "Building versionCode=$VERSION_CODE versionName=$VERSION_NAME"
+          export VERSION_CODE=$(( RUN_NUM + 20 ))
+          echo "Building track=${{ steps.target.outputs.track }} versionCode=$VERSION_CODE versionName=$VERSION_NAME"
           ./gradlew bundleRelease --no-daemon
 
-      - name: Upload AAB to Google Play Internal Testing (completed rollout)
+      - name: Upload AAB to Google Play (${{ steps.target.outputs.track }})
         id: upload_completed
         continue-on-error: true
         uses: r0adkll/upload-google-play@v1
@@ -63,17 +73,17 @@ jobs:
           serviceAccountJson: ${{ runner.temp }}/play-service-account.json
           packageName: com.snipqr.app
           releaseFiles: app/build/outputs/bundle/release/app-release.aab
-          track: internal
+          track: ${{ steps.target.outputs.track }}
           status: completed
 
-      - name: Fallback upload as draft release (for Play Console draft apps)
+      - name: Fallback upload as draft release (when store listing prerequisites are pending)
         if: steps.upload_completed.outcome == 'failure'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJson: ${{ runner.temp }}/play-service-account.json
           packageName: com.snipqr.app
           releaseFiles: app/build/outputs/bundle/release/app-release.aab
-          track: internal
+          track: ${{ steps.target.outputs.track }}
           status: draft
 
       - name: Clean up temporary credentials
