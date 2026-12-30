@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Korean localization built-in alongside global English default -->
+    <string name="app_name">Snip &amp; QR</string>
+    <string name="tile_label">부분 캡처·QR</string>
+    <string name="tile_subtitle">화면 캡처 및 QR 인식</string>
+
+    <string name="notif_channel_session">빠른 캡처 대기 세션</string>
+    <string name="notif_session_title">빠른 캡처 대기 중</string>
+    <string name="notif_session_body">권한 팝업 없이 즉시 캡처할 수 있습니다. 미사용 시 자동 종료됩니다.</string>
+    <string name="notif_action_stop_session">세션 종료</string>
+
+    <string name="notif_channel_pin">화면 고정 핀</string>
+    <string name="notif_pin_title">캡처 이미지가 화면에 고정됨</string>
+    <string name="notif_pin_body">드래그하여 이동하거나 탭하여 투명도 조절·닫기가 가능합니다.</string>
+    <string name="notif_action_close_pins">모든 핀 닫기</string>
+
+    <string name="msg_secure_screen_blocked">보안 정책으로 보호된 화면은 캡처할 수 없습니다.</string>
+    <string name="msg_capture_failed">화면을 캡처하지 못했습니다. 다시 시도해 주세요.</string>
+    <string name="msg_copied_image">클립보드에 이미지가 복사되었습니다</string>
+    <string name="msg_copied_text">클립보드에 복사되었습니다</string>
+    <string name="msg_saved_gallery">갤러리(Pictures/Snips)에 저장되었습니다</string>
+    <string name="msg_overlay_permission_needed">화면 고정을 사용하려면 \'다른 앱 위에 표시\' 권한을 허용해 주세요.</string>
+    <string name="msg_tile_added">상단 퀵패널에 타일이 추가되었습니다! 언제든 상단바를 내려 캡처하세요.</string>
+    <string name="msg_tile_already_added">이미 상단 퀵패널에 타일이 등록되어 있습니다.</string>
+</resources>

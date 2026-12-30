@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Crop corner brackets + QR finder square inside -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5,3H3v4h2V5h2V3H5zM19,3h-2v2h2v2h2V3h-2zM5,19V17H3v4h4v-2H5zM19,17v2h-2v2h4v-4h-2zM8,8h3v3H8V8zM13,8h3v3h-3V8zM8,13h3v3H8v-3zM13,13h1.5v1.5H13V13zM14.5,14.5H16V16h-1.5v-1.5z" />
+</vector>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Snip &amp; QR</string>
+    <string name="tile_label">Snip &amp; QR</string>
+    <string name="tile_subtitle">Snip or scan screen</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_session">Instant Snip Session</string>
+    <string name="notif_session_title">Instant Snip Ready</string>
+    <string name="notif_session_body">Tap Quick Tile to snip without popup. Auto-stops when idle.</string>
+    <string name="notif_action_stop_session">Stop Session</string>
+
+    <string name="notif_channel_pin">Pinned Snips</string>
+    <string name="notif_pin_title">Snip Pinned on Screen</string>
+    <string name="notif_pin_body">Drag pin to move, tap pin for controls.</string>
+    <string name="notif_action_close_pins">Close All Pins</string>
+
+    <!-- Messages -->
+    <string name="msg_secure_screen_blocked">Protected screen (FLAG_SECURE) cannot be captured.</string>
+    <string name="msg_capture_failed">Could not capture screen. Please try again.</string>
+    <string name="msg_copied_image">Copied snip to clipboard</string>
+    <string name="msg_copied_text">Copied to clipboard</string>
+    <string name="msg_saved_gallery">Saved to Pictures/Snips</string>
+    <string name="msg_overlay_permission_needed">Allow \"Display over other apps\" to pin snips on screen.</string>
+    <string name="msg_tile_added">Quick Tile added! Pull down from the top bar to snip anytime.</string>
+    <string name="msg_tile_already_added">Quick Tile is already in your Quick Settings panel.</string>
+</resources>
