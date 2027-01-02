@@ -19,6 +19,8 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.view.Display
+import android.view.Surface
 import android.view.WindowManager
 import androidx.core.app.NotificationCompat
 import com.snipqr.app.R
@@ -88,8 +90,13 @@ class CaptureSessionService : Service() {
         }
 
         if (resultCode != 0 && resultData != null) {
-            startForegroundWithType()
-            initializeProjection(resultCode, resultData)
+            try {
+                startForegroundWithType()
+                initializeProjection(resultCode, resultData)
+            } catch (_: Exception) {
+                teardownSession()
+                stopSelf()
+            }
         } else if (mediaProjection == null) {
             stopSelf()
         }
@@ -181,7 +188,7 @@ class CaptureSessionService : Service() {
 
         val rawBitmap = withContext(Dispatchers.Default) {
             var extracted: Bitmap? = null
-            repeat(8) { attempt ->
+            repeat(12) { attempt ->
                 val image = reader.acquireLatestImage()
                 if (image != null) {
                     try {
@@ -212,8 +219,8 @@ class CaptureSessionService : Service() {
                     }
                     return@repeat
                 }
-                if (attempt < 7) {
-                    delay(45)
+                if (attempt < 11) {
+                    delay(50)
                 }
             }
             extracted
@@ -284,31 +291,36 @@ class CaptureSessionService : Service() {
     )
 
     private fun readRealDisplayMetrics(): DisplayInfo {
-        val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        val densityDpi = resources.displayMetrics.densityDpi
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        val dm = getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
+        val defaultDisplay = dm.getDisplay(Display.DEFAULT_DISPLAY)
+        val rotation = defaultDisplay?.rotation ?: Surface.ROTATION_0
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && defaultDisplay != null) {
+            val displayContext = createDisplayContext(defaultDisplay)
+            val wm = displayContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
             val bounds = wm.maximumWindowMetrics.bounds
-            val rotation = display?.rotation ?: 0
-            DisplayInfo(
+            val densityDpi = displayContext.resources.displayMetrics.densityDpi
+            return DisplayInfo(
                 width = bounds.width().coerceAtLeast(1),
                 height = bounds.height().coerceAtLeast(1),
                 densityDpi = densityDpi,
                 rotation = rotation
             )
-        } else {
-            @Suppress("DEPRECATION")
-            val realMetrics = android.util.DisplayMetrics().also {
-                wm.defaultDisplay.getRealMetrics(it)
-            }
-            @Suppress("DEPRECATION")
-            val rotation = wm.defaultDisplay.rotation
-            DisplayInfo(
-                width = realMetrics.widthPixels.coerceAtLeast(1),
-                height = realMetrics.heightPixels.coerceAtLeast(1),
-                densityDpi = realMetrics.densityDpi,
-                rotation = rotation
-            )
         }
+
+        val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        @Suppress("DEPRECATION")
+        val targetDisplay = defaultDisplay ?: wm.defaultDisplay
+        @Suppress("DEPRECATION")
+        val realMetrics = android.util.DisplayMetrics().also {
+            targetDisplay.getRealMetrics(it)
+        }
+        return DisplayInfo(
+            width = realMetrics.widthPixels.coerceAtLeast(1),
+            height = realMetrics.heightPixels.coerceAtLeast(1),
+            densityDpi = realMetrics.densityDpi,
+            rotation = rotation
+        )
     }
 
     private fun teardownSession() {

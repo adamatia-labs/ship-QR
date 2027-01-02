@@ -13,11 +13,13 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
+import android.hardware.display.DisplayManager
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import android.provider.Settings
 import android.util.TypedValue
+import android.view.Display
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
@@ -52,12 +54,26 @@ class PinOverlayService : Service() {
     )
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private lateinit var overlayContext: Context
     private lateinit var windowManager: WindowManager
     private val activePins = mutableListOf<ActivePin>()
 
     override fun onCreate() {
         super.onCreate()
-        windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        val dm = getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
+        val defaultDisplay = dm.getDisplay(Display.DEFAULT_DISPLAY)
+        overlayContext = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && defaultDisplay != null) {
+            createWindowContext(
+                defaultDisplay,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                null
+            )
+        } else if (defaultDisplay != null) {
+            createDisplayContext(defaultDisplay)
+        } else {
+            this
+        }
+        windowManager = overlayContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         ensureNotificationChannel()
     }
 
@@ -107,8 +123,13 @@ class PinOverlayService : Service() {
             removePin(activePins.first())
         }
 
-        val screenWidth = resources.displayMetrics.widthPixels
-        val screenHeight = resources.displayMetrics.heightPixels
+        val (screenWidth, screenHeight) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val bounds = windowManager.maximumWindowMetrics.bounds
+            bounds.width() to bounds.height()
+        } else {
+            overlayContext.resources.displayMetrics.widthPixels to
+                overlayContext.resources.displayMetrics.heightPixels
+        }
 
         val maxInitialWidth = (screenWidth * 0.58f).roundToInt()
         val minPinWidth = dpToPx(110f)
@@ -125,14 +146,14 @@ class PinOverlayService : Service() {
             setStroke(dpToPx(1.5f), Color.parseColor("#AA38BDF8"))
         }
 
-        val container = FrameLayout(this).apply {
+        val container = FrameLayout(overlayContext).apply {
             background = cardBackground
             elevation = dpToPx(10f).toFloat()
             clipToOutline = true
             setPadding(dpToPx(3f), dpToPx(3f), dpToPx(3f), dpToPx(3f))
         }
 
-        val imageView = ImageView(this).apply {
+        val imageView = ImageView(overlayContext).apply {
             setImageBitmap(bitmap)
             scaleType = ImageView.ScaleType.FIT_XY
             layoutParams = FrameLayout.LayoutParams(currentImgWidth, currentImgHeight)
@@ -140,7 +161,7 @@ class PinOverlayService : Service() {
         container.addView(imageView)
 
         // Top mini control bar (toggled on single tap)
-        val controlsBar = LinearLayout(this).apply {
+        val controlsBar = LinearLayout(overlayContext).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.END or Gravity.CENTER_VERTICAL
             background = GradientDrawable().apply {
@@ -198,7 +219,7 @@ class PinOverlayService : Service() {
         }
 
         val scaleDetector = ScaleGestureDetector(
-            this,
+            overlayContext,
             object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
                 override fun onScale(detector: ScaleGestureDetector): Boolean {
                     val newWidth = (currentImgWidth * detector.scaleFactor)
@@ -268,7 +289,7 @@ class PinOverlayService : Service() {
     }
 
     private fun createMiniActionButton(text: String, onClick: () -> Unit): TextView {
-        return TextView(this).apply {
+        return TextView(overlayContext).apply {
             this.text = text
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)

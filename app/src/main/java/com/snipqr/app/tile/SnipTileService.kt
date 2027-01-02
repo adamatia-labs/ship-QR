@@ -1,6 +1,7 @@
 package com.snipqr.app.tile
 
 import android.annotation.SuppressLint
+import android.app.ActivityOptions
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Build
@@ -36,11 +37,18 @@ class SnipTileService : TileService() {
     @SuppressLint("StartActivityAndCollapseDeprecated")
     private fun collapseAndLaunch(intent: Intent) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            val options = ActivityOptions.makeBasic().apply {
+                @Suppress("DEPRECATION")
+                setPendingIntentCreatorBackgroundActivityStartMode(
+                    ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+                )
+            }.toBundle()
             val pendingIntent = PendingIntent.getActivity(
                 this,
                 REQUEST_CODE_TRIGGER,
                 intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                options
             )
             startActivityAndCollapse(pendingIntent)
         } else {
